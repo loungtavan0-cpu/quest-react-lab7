@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect} from "react";
 import { API_URL } from "./api.js";
 import Header from "./components/Header.jsx";
 import FilterBar from "./components/FilterBar.jsx";
@@ -16,6 +16,24 @@ function App() {
   //   • inside useEffect (with the right dependency array!) call
   //       fetch(API_URL)  →  response.json()  →  setProducts(data)
   //   • while loading, show a "ກຳລັງໂຫຼດ…" message instead of the grid
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadProducts() {
+      const response = await fetch(API_URL);
+      const data = await response.json();
+      setProducts(data);
+      setLoading(false);
+    }
+
+    loadProducts()
+
+  }, []);
+
+
+
   //
   // CHECKPOINT 2 — errors
   //   • create state: error (start as null)
@@ -35,7 +53,7 @@ function App() {
   //   Open the browser's Network tab: you should NOT see requests repeating.
   // ─────────────────────────────────────────────────────────────
 
-  const products = []; // TODO: replace with state that is filled by fetch
+  // const products = []; // TODO: replace with state that is filled by fetch
 
   // ── cart (unchanged from the Bug Hunt shop) ──
   function addToCart(product) {
@@ -66,7 +84,13 @@ function App() {
     category === "all" ? products : products.filter((p) => p.category === category);
 
   // TODO (Checkpoints 1–3): decide what to show — loading, error, empty, or the grid.
-  const content = <ProductGrid products={visible} onAdd={addToCart} />;
+  let content;
+
+  if (loading) {
+    content = <div className="status">ກຳລັງໂຫຼດ…</div>;
+  } else {
+    content = <ProductGrid products={visible} onAdd={addToCart} />;
+  }
 
   return (
     <div className="wrap">
